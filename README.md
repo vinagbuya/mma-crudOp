@@ -16,7 +16,7 @@ Each part of the application has a focused responsibility:
 
 ## Requirements and startup
 
-Install Node.js and MongoDB. Start the local MongoDB service, then in the project folder run:
+Install Node.js and MongoDB. Create a root `.env` file with your `MONGO_URI`, administrator credentials, and session secret. Use a private random secret of at least 32 characters for `SESSION_SECRET`. Start the local MongoDB service, then in the project folder run:
 
 ```bash
 npm install
@@ -30,7 +30,21 @@ MongoDB Connected Successfully
 Server running on port 3000
 ```
 
-Open `http://localhost:3000`. For development with automatic restarts, run `npm run dev`.
+Open `http://localhost:3000`; unauthenticated visitors are sent to the administrator sign-in page. For development with automatic restarts, run `npm run dev`.
+
+## Administrator sign in
+
+Configure these environment variables locally and in Render:
+
+```env
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=choose_a_private_password
+SESSION_SECRET=replace_with_a_private_random_value_at_least_32_characters
+```
+
+Change the password before deploying. The password is verified with bcrypt, while sessions are stored in MongoDB. Keep `.env` out of source control; it is ignored by `.gitignore`. Render must also have `MONGO_URI` and `PORT` configured as appropriate. The app trusts Render's proxy and uses secure, HTTP-only, SameSite=Lax session cookies in production.
+
+Use `POST /api/auth/login` to sign in, `GET /api/auth/me` to check the session, and `POST /api/auth/logout` to end it. Student and teacher API routes require an authenticated administrator session and return HTTP 401 otherwise.
 
 ## Dashboard
 
